@@ -22,6 +22,18 @@ when explicitly invoked**, and neither signs nor sends payment:
 Live discovery manifest:
 https://humanmirror.fr/.well-known/omnidome-integrations.json
 
+## x402 recovery statuses — tested offline, no funds
+
+A self-contained Node.js 22+ [409 / 503 / unsafe-402 payer gate fixture](x402-409-503-client-gate.mjs) exercises the **client's do-not-sign-twice invariant**:
+
+```sh
+node examples/x402-409-503-client-gate.mjs
+```
+
+The fixture runs a local HTTP server on `127.0.0.1`, with mock Ed25519 authorizations. Four synthetic cases pass: `409 operation_in_flight` permits only reusing the **same authorization bytes**; `503 payment_unresolved` fails closed without reauthorization; a new `402` after a prior signature is rejected; immediate `200` completes normally. Each logical operation signs at most once.
+
+**Scope:** no real Base wallet, x402 SDK invocation, on-chain settlement, contract execution or production reliability certification. This shows a proposed client decision contract; actual servers must provide truthful status and independently verifiable payment/execution evidence. For a real incident, use the free read-only [Payment Rescue advisory](https://humanmirror.fr/api/payment-rescue/) before considering any new payment.
+
 ## Local test, no payment required
 
 From the root of this repository, run:
